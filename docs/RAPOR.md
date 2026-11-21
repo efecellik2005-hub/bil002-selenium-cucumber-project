@@ -1,7 +1,7 @@
 # Selenium + Cucumber UI Test Projesi
 
 **Öğrenci:** [AD SOYAD]  
-**Öğrenci No:** [ÖĞRENCİ NO]  
+**Öğrenci No:** 23010903102
 **Test edilen uygulama:** https://www.saucedemo.com/
 
 ## Kullanılan yapı
