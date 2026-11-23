@@ -21,18 +21,32 @@ public class CheckoutPage extends BasePage {
         visible(firstName).sendKeys(first);
         visible(lastName).sendKeys(last);
         visible(postalCode).sendKeys(postal);
-        clickable(continueButton).click();
+        wait.until(currentDriver -> {
+            if (currentDriver.getCurrentUrl().contains("checkout-step-two.html")
+                    || !currentDriver.findElements(error).isEmpty()) {
+                return true;
+            }
+            tryClick(currentDriver, continueButton);
+            return currentDriver.getCurrentUrl().contains("checkout-step-two.html")
+                    || !currentDriver.findElements(error).isEmpty();
+        });
     }
 
     public String errorMessage() {
-        return visible(error).getText();
+        return text(error);
     }
 
     public void finish() {
-        clickable(finishButton).click();
+        wait.until(currentDriver -> {
+            if (currentDriver.getCurrentUrl().contains("checkout-complete.html")) {
+                return true;
+            }
+            tryClick(currentDriver, finishButton);
+            return currentDriver.getCurrentUrl().contains("checkout-complete.html");
+        });
     }
 
     public String completionMessage() {
-        return visible(complete).getText();
+        return text(complete);
     }
 }

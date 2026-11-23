@@ -22,10 +22,10 @@ public class LoginPage extends BasePage {
     public void login(String user, String pass) {
         visible(username).sendKeys(user);
         visible(password).sendKeys(pass);
-        clickable(loginButton).click();
+        click(loginButton);
     }
 
     public String errorMessage() {
-        return visible(error).getText();
+        return text(error);
     }
 }

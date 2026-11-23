@@ -14,11 +14,17 @@ public class CartPage extends BasePage {
     }
 
     public String itemName() {
-        return visible(itemName).getText();
+        return text(itemName);
     }
 
     public void removeBackpack() {
-        clickable(removeBackpack).click();
+        wait.until(currentDriver -> {
+            if (currentDriver.findElements(itemName).isEmpty()) {
+                return true;
+            }
+            tryClick(currentDriver, removeBackpack);
+            return currentDriver.findElements(itemName).isEmpty();
+        });
     }
 
     public boolean isEmpty() {
@@ -26,6 +32,12 @@ public class CartPage extends BasePage {
     }
 
     public void checkout() {
-        clickable(checkout).click();
+        wait.until(currentDriver -> {
+            if (currentDriver.getCurrentUrl().contains("checkout-step-one.html")) {
+                return true;
+            }
+            tryClick(currentDriver, checkout);
+            return currentDriver.getCurrentUrl().contains("checkout-step-one.html");
+        });
     }
 }

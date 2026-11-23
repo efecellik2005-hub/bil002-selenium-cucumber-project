@@ -1,43 +1,83 @@
-# Selenium + Cucumber UI Test Projesi
+# BIL 002 Dönem Projesi Test Raporu - Kısım 2
 
-**Öğrenci:** [AD SOYAD]  
+**Öğrenci Adı:** Efe Çelik
+
 **Öğrenci No:** 23010903102
-**Test edilen uygulama:** https://www.saucedemo.com/
 
-## Kullanılan yapı
+**Tarih:** 21 Kasım 2026
 
-- Java 17, Maven, Selenium WebDriver 4.27 ve Cucumber 7.18
-- Page Object Model: `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutPage`
-- JUnit Platform üzerinden `CucumberTestRunner`
-- Her senaryoda yeni tarayıcı; başarısız senaryoda rapora ve `target/screenshots` klasörüne ekran görüntüsü
-- GitHub Actions üzerinde headless Chrome
+**Kısım 1 Repo URL:** [KISIM 1 PUBLIC GITHUB REPO URL]
 
-## Senaryolar
+**Kısım 2 Repo URL:** [KISIM 2 PUBLIC GITHUB REPO URL]
 
-| ID | Feature | Senaryo | Beklenen | Sonuç |
-|---|---|---|---|---|
-| UI-01 | Giriş | Geçerli kullanıcı | Ürünler sayfası açılır | Geçti |
-| UI-02 | Giriş | Kilitli kullanıcı | Kilitli kullanıcı mesajı | Geçti |
-| UI-03 | Giriş | Yanlış parola | Kullanıcı/parola hatası | Geçti |
-| UI-04 | Giriş | Boş kullanıcı adı | Zorunlu alan hatası | Geçti |
-| UI-05 | Sepet | Ürünü ekle ve görüntüle | Rozet 1, ürün sepette | Geçti |
-| UI-06 | Sepet | Ürünü çıkar | Sepet boş | Geçti |
-| UI-07 | Ödeme | Posta kodunu boş bırak | Doğrulama hatası | Geçti |
-| UI-08 | Ödeme | Geçerli bilgiler | Sipariş onayı | Geçti |
+## K2.1 Seçilen Uygulama
 
-## Çalıştırma sonucu
+**Site:** https://www.saucedemo.com/
 
-21 Kasım 2026 tarihinde Chrome 157 ile headless çalıştırmada **8 test, 0 hata, 0 başarısızlık**
-sonucu alınmıştır. HTML raporu Maven çalıştırmasından sonra `target/cucumber-report.html` altında
-üretilir.
+SauceDemo; herkese açık demo hesapları, kararlı `data-test`/`id` seçicileri, CAPTCHA içermemesi ve
+gerçek ödeme istemeden uçtan uca e-ticaret akışı sunması nedeniyle seçildi.
+
+Test edilen işlevler giriş, ürün listeleme, sepete ekleme/çıkarma, ödeme formu doğrulaması ve sipariş
+tamamlamadır. Böylece giriş, ürünler, sepet ve ödeme olmak üzere ikiden fazla sayfa sınanmıştır.
+
+## K2.2 Senaryo Tablosu
+
+| ID | Feature | Senaryo | Tür | Outline? | Beklenen | Sonuç |
+|---|---|---|---|---|---|---|
+| UI-01 | `giris.feature` | Geçerli kullanıcı giriş yapar | Pozitif | Hayır | Ürünler sayfası açılır | Geçti |
+| UI-02 | `giris.feature` | Kilitli kullanıcı | Negatif | Evet | Kilitli kullanıcı mesajı | Geçti |
+| UI-03 | `giris.feature` | Yanlış parola | Negatif | Evet | Kullanıcı/parola hatası | Geçti |
+| UI-04 | `giris.feature` | Boş kullanıcı adı | Negatif | Evet | Zorunlu alan hatası | Geçti |
+| UI-05 | `sepet_ve_odeme.feature` | Ürünü ekle ve görüntüle | Pozitif | Hayır | Rozet 1 ve ürün sepette | Geçti |
+| UI-06 | `sepet_ve_odeme.feature` | Ürünü çıkar | Pozitif | Hayır | Sepet boş | Geçti |
+| UI-07 | `sepet_ve_odeme.feature` | Posta kodunu boş bırak | Negatif | Hayır | Doğrulama hatası | Geçti |
+| UI-08 | `sepet_ve_odeme.feature` | Geçerli bilgilerle sipariş | Pozitif | Hayır | Sipariş onayı | Geçti |
+
+İki feature dosyasında toplam sekiz çalıştırılabilir senaryo/örnek vardır. `giris.feature` içindeki
+geçersiz giriş `Senaryo Taslağı` üç Examples satırıyla veri güdümlü çalışır. Her senaryo en az bir
+JUnit doğrulamasıyla tamamlanır.
+
+## K2.3 Page Object Model Yapısı
+
+| Page sınıfı | Sorumluluk |
+|---|---|
+| `LoginPage` | Giriş sayfasını açma, kullanıcı adı/parola gönderme, giriş hatasını okuma |
+| `ProductsPage` | Ürünler sayfasını doğrulama, ürünü sepete ekleme, sepet rozetini ve bağlantısını yönetme |
+| `CartPage` | Sepetteki ürünü okuma, ürünü çıkarma, sepet boşluğunu ve ödeme geçişini yönetme |
+| `CheckoutPage` | Müşteri bilgilerini doldurma, form hatasını okuma, siparişi bitirme ve onayı okuma |
+| `BasePage` | Ortak `WebDriverWait`, görünürlük ve tıklanabilirlik beklemeleri |
+
+Locator'lar yalnızca page sınıflarında tutulur. `SauceDemoSteps` doğrudan `findElement(...)` çağırmaz;
+iş dilindeki adımları page nesnelerinin davranış metotlarına yönlendirir.
+
+## K2.4 Bekleme Stratejisi
+
+`BasePage`, 10 saniyelik `WebDriverWait` kullanır. Metin okunmadan önce
+`visibilityOfElementLocated`, tıklama öncesinde `elementToBeClickable` koşulu beklenir. Projede
+`Thread.sleep` yoktur. Bu yaklaşım, sayfanın ağ ve tarayıcı hızına göre değişen yüklenme süresini sabit
+beklemeye bağlamadan testleri kararlı tutar.
+
+## K2.5 Karşılaşılan Sorunlar ve Çözümler
+
+| Sorun | Çözüm |
+|---|---|
+| Dinamik yüklenen ürün/sepet öğeleri ve stale element | Tıklama öğeyi yenilerse locator yeniden çözülerek işlem tekrarlanır; URL ve görünmezlik koşulları beklenir. |
+| Kırılgan CSS sınıfları | SauceDemo'nun kararlı `data-test` ve `id` nitelikleri tercih edildi. |
+| Yerel ve CI tarayıcı farkı | Varsayılan headless çalışma, `browser.binary` ve `remote.url` seçenekleri eklendi. |
+| Hata anında kanıt kaybı | Cucumber `@After` kancası başarısız senaryoda rapora ve `target/screenshots` altına görüntü ekler. |
+
+## K2.6 Çalıştırma Sonucu
+
+21 Kasım 2026 tarihinde Chrome 158 ile headless çalıştırmada **8 test, 0 hata, 0 başarısızlık** sonucu
+alındı. HTML raporu `target/cucumber-report.html` altında üretildi.
 
 ![Cucumber raporu](img/cucumber-report.png)
 
-## Çalıştırma
+Yerel çalıştırma:
 
 ```bash
 mvn test
 ```
 
-Görünür tarayıcı için `mvn test -Dheadless=false` kullanılabilir. Ortam Chrome'u otomatik
-bulamazsa README'deki `browser.binary` veya `remote.url` seçenekleri kullanılabilir.
+Görünür tarayıcı için `mvn test -Dheadless=false` kullanılabilir. GitHub Actions iş akışı her push ve
+pull request'te headless Chrome ile aynı komutu çalıştırır ve Cucumber raporunu artifact olarak yükler.

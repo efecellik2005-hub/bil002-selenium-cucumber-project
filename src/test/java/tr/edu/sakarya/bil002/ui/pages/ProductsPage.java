@@ -15,18 +15,24 @@ public class ProductsPage extends BasePage {
     }
 
     public boolean isOpen() {
-        return "Products".equals(visible(title).getText());
+        return "Products".equals(text(title));
     }
 
     public void addBackpack() {
-        clickable(addBackpack).click();
+        click(addBackpack);
     }
 
     public int cartCount() {
-        return Integer.parseInt(visible(badge).getText());
+        return Integer.parseInt(text(badge));
     }
 
     public void openCart() {
-        clickable(cart).click();
+        wait.until(currentDriver -> {
+            if (currentDriver.getCurrentUrl().contains("cart.html")) {
+                return true;
+            }
+            tryClick(currentDriver, cart);
+            return currentDriver.getCurrentUrl().contains("cart.html");
+        });
     }
 }
