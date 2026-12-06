@@ -2,6 +2,7 @@ package tr.edu.sakarya.bil002.ui.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class CheckoutPage extends BasePage {
 
@@ -21,32 +22,23 @@ public class CheckoutPage extends BasePage {
         visible(firstName).sendKeys(first);
         visible(lastName).sendKeys(last);
         visible(postalCode).sendKeys(postal);
-        wait.until(currentDriver -> {
-            if (currentDriver.getCurrentUrl().contains("checkout-step-two.html")
-                    || !currentDriver.findElements(error).isEmpty()) {
-                return true;
-            }
-            tryClick(currentDriver, continueButton);
-            return currentDriver.getCurrentUrl().contains("checkout-step-two.html")
-                    || !currentDriver.findElements(error).isEmpty();
-        });
+        click(continueButton);
+        wait.until(currentDriver -> currentDriver.getCurrentUrl().contains("checkout-step-two.html")
+                || !currentDriver.findElements(error).isEmpty());
     }
 
     public String errorMessage() {
-        return text(error);
+        return nonEmptyText(error);
     }
 
     public void finish() {
-        wait.until(currentDriver -> {
-            if (currentDriver.getCurrentUrl().contains("checkout-complete.html")) {
-                return true;
-            }
-            tryClick(currentDriver, finishButton);
-            return currentDriver.getCurrentUrl().contains("checkout-complete.html");
-        });
+        wait.until(ExpectedConditions.urlContains("checkout-step-two.html"));
+        click(finishButton);
+        wait.until(currentDriver -> currentDriver.getCurrentUrl().contains("checkout-complete.html")
+                || !currentDriver.findElements(complete).isEmpty());
     }
 
     public String completionMessage() {
-        return text(complete);
+        return nonEmptyText(complete);
     }
 }

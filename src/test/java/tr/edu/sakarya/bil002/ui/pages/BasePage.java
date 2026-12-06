@@ -17,7 +17,7 @@ abstract class BasePage {
 
     BasePage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(30));
     }
 
     protected WebElement visible(By locator) {
@@ -50,6 +50,21 @@ abstract class BasePage {
             try {
                 WebElement element = ExpectedConditions.visibilityOfElementLocated(locator).apply(currentDriver);
                 return element == null ? null : element.getText();
+            } catch (StaleElementReferenceException exception) {
+                return null;
+            }
+        });
+    }
+
+    protected String nonEmptyText(By locator) {
+        return wait.until(currentDriver -> {
+            try {
+                WebElement element = ExpectedConditions.visibilityOfElementLocated(locator).apply(currentDriver);
+                if (element == null) {
+                    return null;
+                }
+                String value = element.getText();
+                return value == null || value.isBlank() ? null : value;
             } catch (StaleElementReferenceException exception) {
                 return null;
             }

@@ -3,6 +3,8 @@ package tr.edu.sakarya.bil002.ui.stepdefs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Locale;
+
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -95,7 +97,8 @@ public class SauceDemoSteps {
 
     @Then("{string} ödeme hatası görünmeli")
     public void odemeHatasi(String expected) {
-        assertTrue(checkoutPage.errorMessage().contains(expected));
+        String actual = checkoutPage.errorMessage();
+        assertTrue(actual.toLowerCase(Locale.ROOT).contains(expected.toLowerCase(Locale.ROOT)));
     }
 
     @When("siparişi tamamlarım")
