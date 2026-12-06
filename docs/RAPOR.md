@@ -69,7 +69,9 @@ beklemeye bağlamadan testleri kararlı tutar.
 ## K2.6 Çalıştırma Sonucu
 
 21 Kasım 2026 tarihinde Chrome 158 ile headless çalıştırmada **8 test, 0 hata, 0 başarısızlık** sonucu
-alındı. HTML raporu `target/cucumber-report.html` altında üretildi.
+alındı. HTML raporu `target/cucumber-report.html` altında üretildi. CI tarafında bekleme kararlılığı
+düzeltmeleri `4351433` commit'iyle doğrulandı; [GitHub Actions çalışması](https://github.com/efecellik2005-hub/bil002-selenium-cucumber-project/actions/runs/47673854626)
+yeşil tamamlandı.
 
 ![Cucumber raporu](img/cucumber-report.png)
 
